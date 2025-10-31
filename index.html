@@ -1,0 +1,594 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>衣物信息录入系统V1.0</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- 配置Tailwind自定义颜色和字体 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3B82F6',
+                        secondary: '#6366F1',
+                        accent: '#10B981',
+                        neutral: '#64748B',
+                        light: '#F1F5F9',
+                        dark: '#1E293B'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .option-active {
+                @apply bg-primary text-white border-primary;
+            }
+            .section-box {
+                @apply bg-white rounded-lg shadow-md p-4 mb-3 transition-all duration-300 hover:shadow-lg;
+            }
+            .option-btn {
+                @apply px-3 py-2 border rounded-md m-1 text-sm cursor-pointer transition-all duration-200 hover:bg-primary/10;
+            }
+            .single-option-btn {
+                @apply option-btn h-10 flex items-center justify-center;
+            }
+            .input-group {
+                @apply flex items-center mb-2;
+            }
+            .category-title {
+                @apply text-dark font-semibold text-lg mb-3;
+            }
+            .subcategory-box {
+                @apply border border-gray-200 rounded-md p-1.5 m-1 inline-block; /* 减小内边距，使按钮更贴近边框 */
+            }
+            .subcategory-title {
+                @apply font-medium text-neutral mb-1.5 text-sm; /* 减小标题下方间距 */
+            }
+            .new-line {
+                @apply w-full;
+            }
+            .code-input-group {
+                @apply flex items-center gap-3;
+            }
+            .code-input {
+                @apply flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- 页面标题 -->
+        <header class="text-center mb-6">
+            <h1 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold text-dark mb-2">衣物信息录入系统</h1>
+            <p class="text-neutral">V1.0 | 点选记录衣物信息</p>
+        </header>
+        
+        <!-- 顶部两列布局：衣物编码和干水洗符号 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-3">
+            <!-- 衣物编码 -->
+            <section class="section-box">
+                <h2 class="category-title">衣物编码</h2>
+                <div class="code-input-group">
+                    <input type="text" id="clothingCode" class="code-input" placeholder="请输入衣物编码...">
+                </div>
+            </section>
+            
+            <!-- 干水洗符号 -->
+            <section class="section-box">
+                <h2 class="category-title">干水洗符号</h2>
+                <div class="flex flex-wrap" id="washSymbols">
+                    <button class="option-btn" data-category="干水洗符号" data-value="水洗" data-exclusive="true">水洗</button>
+                    <button class="option-btn" data-category="干水洗符号" data-value="干洗" data-exclusive="true">干洗</button>
+                    <button class="option-btn" data-category="干水洗符号" data-value="可干可水" data-exclusive="true">可干可水</button>
+                    <button class="option-btn" data-category="干水洗符号" data-value="不可干水洗" data-exclusive="true">不可干水洗</button>
+                    <button class="option-btn" data-category="干水洗符号" data-value="无标签" data-exclusive="true">无标签</button>
+                    <button class="option-btn" data-category="干水洗符号" data-value="柔顺剂限制">柔顺剂限制</button>
+                </div>
+            </section>
+        </div>
+        
+        <!-- 面料 -->
+        <section class="section-box">
+            <h2 class="category-title">面料</h2>
+            <div class="flex flex-wrap" id="fabrics">
+                <div class="input-group">
+                    <button class="option-btn" data-category="面料" data-value="棉">棉</button>
+                    <div class="ml-1 hidden fabric-percentage-container">
+                        <input type="number" min="0" max="100" value="100" class="w-16 border rounded px-2 py-1 text-center text-sm fabric-percentage">
+                        <span class="ml-1 text-sm">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <button class="option-btn" data-category="面料" data-value="麻">麻</button>
+                    <div class="ml-1 hidden fabric-percentage-container">
+                        <input type="number" min="0" max="100" value="100" class="w-16 border rounded px-2 py-1 text-center text-sm fabric-percentage">
+                        <span class="ml-1 text-sm">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <button class="option-btn" data-category="面料" data-value="涤">涤</button>
+                    <div class="ml-1 hidden fabric-percentage-container">
+                        <input type="number" min="0" max="100" value="100" class="w-16 border rounded px-2 py-1 text-center text-sm fabric-percentage">
+                        <span class="ml-1 text-sm">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <button class="option-btn" data-category="面料" data-value="丝">丝</button>
+                    <div class="ml-1 hidden fabric-percentage-container">
+                        <input type="number" min="0" max="100" value="100" class="w-16 border rounded px-2 py-1 text-center text-sm fabric-percentage">
+                        <span class="ml-1 text-sm">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <button class="option-btn" data-category="面料" data-value="羊毛">羊毛</button>
+                    <div class="ml-1 hidden fabric-percentage-container">
+                        <input type="number" min="0" max="100" value="100" class="w-16 border rounded px-2 py-1 text-center text-sm fabric-percentage">
+                        <span class="ml-1 text-sm">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <button class="option-btn" data-category="面料" data-value="氨纶">氨纶</button>
+                    <div class="ml-1 hidden fabric-percentage-container">
+                        <input type="number" min="0" max="100" value="100" class="w-16 border rounded px-2 py-1 text-center text-sm fabric-percentage">
+                        <span class="ml-1 text-sm">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <button class="option-btn" data-category="面料" data-value="醋酸纤维">醋酸纤维</button>
+                    <div class="ml-1 hidden fabric-percentage-container">
+                        <input type="number" min="0" max="100" value="100" class="w-16 border rounded px-2 py-1 text-center text-sm fabric-percentage">
+                        <span class="ml-1 text-sm">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <button class="option-btn" data-category="面料" data-value="莫代尔">莫代尔</button>
+                    <div class="ml-1 hidden fabric-percentage-container">
+                        <input type="number" min="0" max="100" value="100" class="w-16 border rounded px-2 py-1 text-center text-sm fabric-percentage">
+                        <span class="ml-1 text-sm">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <button class="option-btn" data-category="面料" data-value="莱赛尔">莱赛尔</button>
+                    <div class="ml-1 hidden fabric-percentage-container">
+                        <input type="number" min="0" max="100" value="100" class="w-16 border rounded px-2 py-1 text-center text-sm fabric-percentage">
+                        <span class="ml-1 text-sm">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <button class="option-btn" data-category="面料" data-value="铜氨纤维">铜氨纤维</button>
+                    <div class="ml-1 hidden fabric-percentage-container">
+                        <input type="number" min="0" max="100" value="100" class="w-16 border rounded px-2 py-1 text-center text-sm fabric-percentage">
+                        <span class="ml-1 text-sm">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <button class="option-btn" data-category="面料" data-value="粘纤">粘纤</button>
+                    <div class="ml-1 hidden fabric-percentage-container">
+                        <input type="number" min="0" max="100" value="100" class="w-16 border rounded px-2 py-1 text-center text-sm fabric-percentage">
+                        <span class="ml-1 text-sm">%</span>
+                    </div>
+                </div>
+                <div class="input-group">
+                    <button class="option-btn" data-category="面料" data-value="锦纶">锦纶</button>
+                    <div class="ml-1 hidden fabric-percentage-container">
+                        <input type="number" min="0" max="100" value="100" class="w-16 border rounded px-2 py-1 text-center text-sm fabric-percentage">
+                        <span class="ml-1 text-sm">%</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- 面料瑕疵 -->
+        <section class="section-box">
+            <h2 class="category-title">面料瑕疵</h2>
+            <div class="flex flex-wrap" id="fabricDefects">
+                <button class="option-btn" data-category="面料瑕疵" data-value="破洞">破洞</button>
+                <button class="option-btn" data-category="面料瑕疵" data-value="开线">开线</button>
+                <button class="option-btn" data-category="面料瑕疵" data-value="纰裂">纰裂</button>
+                <button class="option-btn" data-category="面料瑕疵" data-value="纱线磨损">纱线磨损</button>
+                <button class="option-btn" data-category="面料瑕疵" data-value="勾丝">勾丝</button>
+                <button class="option-btn" data-category="面料瑕疵" data-value="离纱">离纱</button>
+                <button class="option-btn" data-category="面料瑕疵" data-value="散边">散边</button>
+                <button class="option-btn" data-category="面料瑕疵" data-value="划痕">划痕</button>
+                <button class="option-btn" data-category="面料瑕疵" data-value="氨纶外漏">氨纶外漏</button>
+            </div>
+        </section>
+        
+        <!-- 风格和风格瑕疵并排显示 - 调整宽度比例 -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-3"> <!-- 使用3列网格，风格占2列，风格瑕疵占1列 -->
+            <!-- 风格 - 占据2列宽度 -->
+            <section class="section-box lg:col-span-2">
+                <h2 class="category-title">风格</h2>
+                <div class="flex flex-wrap" id="styles">
+                    <!-- 特殊项子类别 - 内边距减小，按钮排列更紧凑但保持正常排列 -->
+                    <div class="subcategory-box">
+                        <div class="subcategory-title">是否含/拼特殊项</div>
+                        <div class="flex flex-wrap">
+                            <button class="option-btn" data-category="风格" data-value="真皮" data-related-defect="">真皮</button>
+                            <button class="option-btn" data-category="风格" data-value="皮毛" data-related-defect="">皮毛</button>
+                            <button class="option-btn" data-category="风格" data-value="人造革" data-related-defect="">人造革</button>
+                            <button class="option-btn" data-category="风格" data-value="羽毛" data-related-defect="">羽毛</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 膜子类别 -->
+                    <div class="subcategory-box">
+                        <div class="subcategory-title">膜</div>
+                        <div class="flex flex-wrap">
+                            <button class="option-btn" data-category="风格" data-value="覆膜" data-related-defect="">覆膜</button>
+                            <button class="option-btn" data-category="风格" data-value="亮银光泽" data-related-defect="">亮银光泽</button>
+                            <button class="option-btn" data-category="风格" data-value="闪粉涂层" data-related-defect="">闪粉涂层</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 涂层子类别 -->
+                    <div class="subcategory-box">
+                        <div class="subcategory-title">涂层</div>
+                        <div class="flex flex-wrap">
+                            <button class="option-btn" data-category="风格" data-value="涂层图案" data-related-defect="翘边,开裂">涂层图案</button>
+                            <button class="option-btn" data-category="风格" data-value="整体涂层" data-related-defect="翘边,开裂">整体涂层</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 珠钻亮片子类别 -->
+                    <div class="subcategory-box">
+                        <div class="subcategory-title">珠钻亮片</div>
+                        <div class="flex flex-wrap">
+                            <button class="option-btn" data-category="风格" data-value="线缝珠钻" data-related-defect="断线,开线,脱落,少钻">线缝珠钻</button>
+                            <button class="option-btn" data-category="风格" data-value="胶粘珠钻" data-related-defect="断线,开线,脱落,少钻">胶粘珠钻</button>
+                            <button class="option-btn" data-category="风格" data-value="亮片" data-related-defect="断线,开线,脱落,少钻">亮片</button>
+                        </div>
+                    </div>
+                    
+                    <!-- 另起一行显示指定按钮 -->
+                    <div class="new-line"></div>
+                    <button class="single-option-btn" data-category="风格" data-value="光泽" data-related-defect="灰伤">光泽</button>
+                    <button class="single-option-btn" data-category="风格" data-value="压胶" data-related-defect="散开">压胶</button>
+                    <button class="single-option-btn" data-category="风格" data-value="植绒" data-related-defect="掉绒脱落">植绒</button>
+                    <button class="single-option-btn" data-category="风格" data-value="深浅印花" data-related-defect="">深浅印花</button>
+                    <button class="single-option-btn" data-category="风格" data-value="百褶" data-related-defect="">百褶</button>
+                    <button class="single-option-btn" data-category="风格" data-value="裤线" data-related-defect="">裤线</button>
+                    <button class="single-option-btn" data-category="风格" data-value="袖线" data-related-defect="">袖线</button>
+                </div>
+            </section>
+            
+            <!-- 风格瑕疵 - 占据1列宽度 -->
+            <section class="section-box lg:col-span-1">
+                <h2 class="category-title">风格瑕疵</h2>
+                <div class="flex flex-wrap" id="styleDefects">
+                    <!-- 风格瑕疵会根据选择的风格动态显示 -->
+                </div>
+            </section>
+        </div>
+        
+        <!-- 配饰 -->
+        <section class="section-box">
+            <h2 class="category-title">配饰</h2>
+            <div class="flex flex-wrap" id="accessories">
+                <button class="option-btn" data-category="配饰" data-value="纸皮">纸皮</button>
+                <button class="option-btn" data-category="配饰" data-value="动力">动力</button>
+                <button class="option-btn" data-category="配饰" data-value="电子元件">电子元件</button>
+                <button class="option-btn" data-category="配饰" data-value="重工">重工</button>
+            </div>
+        </section>
+        
+        <!-- 颜色 -->
+        <section class="section-box">
+            <h2 class="category-title">颜色</h2>
+            <div class="flex flex-wrap" id="colors">
+                <button class="option-btn" data-category="颜色" data-value="深色">深色</button>
+                <button class="option-btn" data-category="颜色" data-value="浅色">浅色</button>
+                <button class="option-btn" data-category="颜色" data-value="白色">白色</button>
+                <button class="option-btn" data-category="颜色" data-value="深浅拼接">深浅拼接</button>
+                <button class="option-btn" data-category="颜色" data-value="中性色">中性色</button>
+                <button class="option-btn" data-category="颜色" data-value="敏感色">敏感色</button>
+                <button class="option-btn" data-category="颜色" data-value="花色">花色</button>
+            </div>
+        </section>
+        
+        <!-- 污渍 -->
+        <section class="section-box">
+            <h2 class="category-title">污渍</h2>
+            <div class="flex flex-wrap" id="stains">
+                <button class="option-btn" data-category="污渍" data-value="裤脚黑渍">裤脚黑渍</button>
+                <button class="option-btn" data-category="污渍" data-value="大面积色渍">大面积色渍</button>
+                <button class="option-btn" data-category="污渍" data-value="分散性色渍">分散性色渍</button>
+                <button class="option-btn" data-category="污渍" data-value="血渍（大）">血渍（大）</button>
+                <button class="option-btn" data-category="污渍" data-value="血渍（小）">血渍（小）</button>
+            </div>
+        </section>
+        
+        <!-- 输出结果 -->
+        <section class="section-box">
+            <h2 class="category-title">输出结果</h2>
+            <div class="mb-4">
+                <textarea id="outputResult" class="w-full h-64 p-3 border rounded-md bg-light text-dark resize-none" readonly=""></textarea>
+            </div>
+            <div class="flex gap-3">
+                <button id="copyBtn" class="flex-1 bg-accent hover:bg-accent/90 text-white py-2 px-4 rounded-md transition-all duration-200 flex items-center justify-center">
+                    复制结果
+                </button>
+                <button id="clearBtn" class="flex-1 bg-neutral hover:bg-neutral/90 text-white py-2 px-4 rounded-md transition-all duration-200 flex items-center justify-center">
+                    清空选择
+                </button>
+            </div>
+            <div id="copyMessage" class="mt-2 text-sm text-accent hidden">
+                已复制到剪贴板
+            </div>
+        </section>
+        
+        <!-- 页脚 -->
+        <footer class="mt-8 text-center text-neutral text-sm">
+            <p>功能建议请联系宋若辰</p>
+        </footer>
+    </div>
+
+    <script>
+        // 存储选择的数据
+        const selectedData = {
+            '衣物编码': '',
+            '干水洗符号': [],
+            '面料': [],
+            '面料瑕疵': [],
+            '风格': [],
+            '风格瑕疵': [],
+            '配饰': [],
+            '颜色': [],
+            '污渍': []
+        };
+        
+        // 所有可能的风格瑕疵
+        const allStyleDefects = [
+            { value: '灰伤', text: '灰伤' },
+            { value: '翘边', text: '翘边' },
+            { value: '开裂', text: '开裂' },
+            { value: '散开', text: '散开' },
+            { value: '掉绒脱落', text: '掉绒脱落' },
+            { value: '断线', text: '断线' },
+            { value: '开线', text: '开线' },
+            { value: '脱落', text: '脱落' },
+            { value: '少钻', text: '少钻' }
+        ];
+        
+        // 初始化风格瑕疵区域
+        function initializeStyleDefects() {
+            const container = document.getElementById('styleDefects');
+            container.innerHTML = '';
+            
+            allStyleDefects.forEach(defect => {
+                const button = document.createElement('button');
+                button.className = 'option-btn hidden';
+                button.setAttribute('data-category', '风格瑕疵');
+                button.setAttribute('data-value', defect.value);
+                button.textContent = defect.text;
+                
+                button.addEventListener('click', function() {
+                    const category = this.getAttribute('data-category');
+                    const value = this.getAttribute('data-value');
+                    
+                    if (this.classList.contains('option-active')) {
+                        this.classList.remove('option-active');
+                        const index = selectedData[category].indexOf(value);
+                        if (index !== -1) {
+                            selectedData[category].splice(index, 1);
+                        }
+                    } else {
+                        this.classList.add('option-active');
+                        if (!selectedData[category].includes(value)) {
+                            selectedData[category].push(value);
+                        }
+                    }
+                    
+                    updateOutput();
+                });
+                
+                container.appendChild(button);
+            });
+        }
+        
+        // 监听衣物编码输入变化
+        document.getElementById('clothingCode').addEventListener('input', function() {
+            selectedData['衣物编码'] = this.value.trim();
+            updateOutput();
+        });
+        
+        // 监听所有选项按钮的点击事件
+        document.querySelectorAll('.option-btn, .single-option-btn').forEach(button => {
+            button.addEventListener('click', function() {
+                const category = this.getAttribute('data-category');
+                const value = this.getAttribute('data-value');
+                const isExclusive = this.hasAttribute('data-exclusive') && this.getAttribute('data-exclusive') === 'true';
+                
+                if (isExclusive) {
+                    document.querySelectorAll(`[data-category="${category}"][data-exclusive="true"]`).forEach(btn => {
+                        if (btn !== this) {
+                            btn.classList.remove('option-active');
+                            const idx = selectedData[category].indexOf(btn.getAttribute('data-value'));
+                            if (idx !== -1) {
+                                selectedData[category].splice(idx, 1);
+                            }
+                        }
+                    });
+                }
+                
+                if (this.classList.contains('option-active')) {
+                    this.classList.remove('option-active');
+                    const index = selectedData[category].indexOf(value);
+                    if (index !== -1) {
+                        selectedData[category].splice(index, 1);
+                    }
+                    
+                    if (category === '面料') {
+                        const percentageContainer = this.nextElementSibling;
+                        percentageContainer.classList.add('hidden');
+                    }
+                } else {
+                    this.classList.add('option-active');
+                    if (!selectedData[category].includes(value)) {
+                        selectedData[category].push(value);
+                    }
+                    
+                    if (category === '面料') {
+                        const percentageContainer = this.nextElementSibling;
+                        percentageContainer.classList.remove('hidden');
+                        percentageContainer.querySelector('.fabric-percentage').focus();
+                    }
+                }
+                
+                if (category === '风格') {
+                    updateStyleDefectsAvailability();
+                }
+                
+                updateOutput();
+            });
+        });
+        
+        // 监听面料百分比输入框的变化
+        document.querySelectorAll('.fabric-percentage').forEach(input => {
+            input.addEventListener('change', function() {
+                let value = parseInt(this.value) || 0;
+                if (value < 0) value = 0;
+                if (value > 100) value = 100;
+                this.value = value;
+                updateOutput();
+            });
+        });
+        
+        // 更新风格瑕疵可用性
+        function updateStyleDefectsAvailability() {
+            const availableDefects = new Set();
+            
+            document.querySelectorAll('#styles .option-active, #styles .single-option-btn.option-active').forEach(styleBtn => {
+                const relatedDefects = styleBtn.getAttribute('data-related-defect');
+                if (relatedDefects) {
+                    relatedDefects.split(',').forEach(defect => {
+                        availableDefects.add(defect);
+                    });
+                }
+            });
+            
+            document.querySelectorAll('#styleDefects .option-btn').forEach(btn => {
+                btn.classList.add('hidden');
+            });
+            
+            availableDefects.forEach(defectValue => {
+                const defectBtn = document.querySelector(`#styleDefects [data-value="${defectValue}"]`);
+                if (defectBtn) {
+                    defectBtn.classList.remove('hidden');
+                    if (selectedData['风格瑕疵'].includes(defectValue)) {
+                        defectBtn.classList.add('option-active');
+                    } else {
+                        defectBtn.classList.remove('option-active');
+                    }
+                }
+            });
+        }
+        
+        // 更新输出结果
+        function updateOutput() {
+            let output = '';
+            
+            if (selectedData['衣物编码']) {
+                output += `衣物编码：${selectedData['衣物编码']}\n`;
+            }
+            
+            if (selectedData['干水洗符号'].length > 0) {
+                output += `干水洗符号：${selectedData['干水洗符号'].join('，')}\n`;
+            }
+            
+            const fabricsWithPercent = [];
+            document.querySelectorAll('#fabrics .option-active').forEach(btn => {
+                const fabric = btn.getAttribute('data-value');
+                const percent = btn.nextElementSibling.querySelector('.fabric-percentage').value;
+                fabricsWithPercent.push(`${fabric}${percent !== '100' ? percent + '%' : ''}`);
+            });
+            if (fabricsWithPercent.length > 0) {
+                output += `面料：${fabricsWithPercent.join('，')}\n`;
+            }
+            
+            if (selectedData['面料瑕疵'].length > 0) {
+                output += `面料瑕疵：${selectedData['面料瑕疵'].join('，')}\n`;
+            }
+            
+            if (selectedData['风格'].length > 0) {
+                output += `风格：${selectedData['风格'].join('，')}\n`;
+            }
+            
+            if (selectedData['风格瑕疵'].length > 0) {
+                output += `风格瑕疵：${selectedData['风格瑕疵'].join('，')}\n`;
+            }
+            
+            if (selectedData['配饰'].length > 0) {
+                output += `配饰：${selectedData['配饰'].join('，')}\n`;
+            }
+            
+            if (selectedData['颜色'].length > 0) {
+                output += `颜色：${selectedData['颜色'].join('，')}\n`;
+            }
+            
+            if (selectedData['污渍'].length > 0) {
+                output += `污渍：${selectedData['污渍'].join('，')}\n`;
+            }
+            
+            document.getElementById('outputResult').value = output;
+        }
+        
+        // 复制结果按钮
+        document.getElementById('copyBtn').addEventListener('click', function() {
+            const outputText = document.getElementById('outputResult');
+            outputText.select();
+            document.execCommand('copy');
+            
+            const message = document.getElementById('copyMessage');
+            message.classList.remove('hidden');
+            setTimeout(() => {
+                message.classList.add('hidden');
+            }, 2000);
+        });
+        
+        // 清空选择按钮
+        document.getElementById('clearBtn').addEventListener('click', function() {
+            document.getElementById('clothingCode').value = '';
+            selectedData['衣物编码'] = '';
+            
+            document.querySelectorAll('.option-active').forEach(btn => {
+                btn.classList.remove('option-active');
+            });
+            
+            document.querySelectorAll('.fabric-percentage-container').forEach(container => {
+                container.classList.add('hidden');
+            });
+            
+            document.querySelectorAll('.fabric-percentage').forEach(input => {
+                input.value = 100;
+            });
+            
+            Object.keys(selectedData).forEach(key => {
+                if (key !== '衣物编码') {
+                    selectedData[key] = [];
+                }
+            });
+            
+            updateStyleDefectsAvailability();
+            document.getElementById('outputResult').value = '';
+        });
+        
+        // 初始化
+        initializeStyleDefects();
+    </script>
+
+
+    </body></html>
+    
